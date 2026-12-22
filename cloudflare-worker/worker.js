@@ -1,4 +1,5 @@
 import index from "../index.html";
+import month from "../month.html";
 import months from "../months.html";
 import activity from "../activity.html";
 import trends from "../trends.html";
@@ -11,7 +12,7 @@ import skills from "../skills.html";
 import learned from "../learned.html";
 import about from "../about.html";
 
-const PAGES = { index, months, activity, trends, repos, repo, categories, languages, stars, skills, learned, about };
+const PAGES = { index, month, months, activity, trends, repos, repo, categories, languages, stars, skills, learned, about };
 
 export default {
   async fetch(request) {

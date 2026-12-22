@@ -9,6 +9,7 @@ A site that shows every public repo [rifaterdemsahin](https://github.com/rifater
 | Page | What it shows |
 | --- | --- |
 | [Home](https://rifaterdemsahin.github.io/github_analytics/) | Headline numbers and this month's repos |
+| [This month](https://rifaterdemsahin.github.io/github_analytics/month.html) | The current month's report, compared with the same days last month |
 | [Month by month](https://rifaterdemsahin.github.io/github_analytics/months.html) | Repos created each month, plus older ones worked on that month |
 | [My skills](https://rifaterdemsahin.github.io/github_analytics/skills.html) | Skills found in the repos, with the projects behind each one |
 | [When I learned them](https://rifaterdemsahin.github.io/github_analytics/learned.html) | The month each skill first shows up |

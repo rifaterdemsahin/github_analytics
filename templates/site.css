@@ -53,7 +53,7 @@ main>*{max-width:1320px;margin-inline:auto}
 .stat{display:block;background:var(--surface);border:1px solid var(--border);border-top:5px solid var(--k);border-radius:var(--radius);padding:.8rem 1rem;text-decoration:none}
 .stat b{display:block;font:600 1.8rem/1.2 var(--mono);overflow-wrap:anywhere}.stat span{color:var(--muted);font-size:.88rem}
 a.stat:hover,a.card:hover,a.row:hover{border-color:var(--k,var(--pc));background:color-mix(in srgb,var(--k,var(--pc)) 9%,var(--surface))}
-section{margin-bottom:1.6rem}section>h2,.box>h2{font-size:1.12rem;margin-bottom:.2rem}.note{color:var(--muted);font-size:.92rem;margin-bottom:.7rem}
+section,.box{scroll-margin-top:calc(var(--top) + 14px)}section{margin-bottom:1.6rem}section>h2,.box>h2{font-size:1.12rem;margin-bottom:.2rem}.note{color:var(--muted);font-size:.92rem;margin-bottom:.7rem}
 .box{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:1.1rem 1.2rem}
 .two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:1.2rem;margin-bottom:1.6rem}
 .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,235px),1fr));gap:.8rem}

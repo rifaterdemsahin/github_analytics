@@ -27,13 +27,13 @@ const LANG = { HTML: 'c2', Shell: 'c3', Python: 'c1', JavaScript: 'c4', TypeScri
 const k = c => `style="--k:var(--${c || 'c0'})"`;
 
 const PAGES = {
-  index: ['🏠', 'Home', 'c1', 'Overview'], months: ['🗓️', 'Month by month', 'c2', 'Overview'], activity: ['🔥', 'Activity', 'c8', 'Overview'], trends: ['📈', 'Trends', 'c3', 'Overview'],
+  index: ['🏠', 'Home', 'c1', 'Overview'], month: ['📋', 'This month', 'c7', 'Overview'], months: ['🗓️', 'Month by month', 'c2', 'Overview'], activity: ['🔥', 'Activity', 'c8', 'Overview'], trends: ['📈', 'Trends', 'c3', 'Overview'],
   repos: ['📦', 'All repos', 'c7', 'Projects'], categories: ['🗂️', 'Categories', 'c1', 'Projects'], languages: ['💻', 'Languages', 'c6', 'Projects'], stars: ['⭐', 'Most starred', 'c4', 'Projects'],
   skills: ['🧠', 'My skills', 'c5', 'Skills'], learned: ['🌱', 'When I learned them', 'c6', 'Skills'],
   about: ['ℹ️', 'How this works', 'c0', 'About'],
 };
 const page = document.body.dataset.page;
-const SHOW = ['index', 'months', 'activity', 'trends', 'categories', 'languages', 'stars', 'skills', 'learned'];
+const SHOW = ['index', 'month', 'months', 'activity', 'trends', 'categories', 'languages', 'stars', 'skills', 'learned'];
 document.documentElement.style.setProperty('--pc', `var(--${(PAGES[page] || PAGES.repos)[2]})`);
 
 // ---- shared pieces ----
@@ -80,6 +80,28 @@ const VIEW = {
       + `<div class="two"><div class="box"><h2>🗂️ What the projects are about</h2>${rows(count(repos, r => r.cat).map(([c, n]) => [c, n, `${CAT[c][0]} ${c}`]), c => CAT[c][1], c => link('repos', 'cat-' + slug(c)))}</div><div class="box"><h2>🧠 Skills used most</h2>${rows(skillList().slice(0, 10).map(s => [s.name, s.repos.length]), s => GROUP[DATA.skills[s]][1], s => link('skills', slug(s)))}</div></div>`
       + `<section><h2>🗓️ Created in ${monthName(thisMonth)}</h2><div id="now"></div></section>`;
     lister($('#now'), now, thisMonth);
+  },
+
+  month() {
+    // Compare with the same days of last month, so a part-finished month is judged fairly.
+    const m = thisMonth, prev = months[months.length - 2], today = +DATA.fetched.slice(8), name = MON[m.slice(5) - 1], before = MON[prev.slice(5) - 1];
+    const report = x => {
+      const inside = d => d.startsWith(x) && +d.slice(8) <= today, days = {}, work = [];
+      for (const r of repos) { let n = 0; for (const d in r.w) if (inside(d)) { n += r.w[d]; days[d] = (days[d] || 0) + r.w[d] } if (n) work.push([r, n]) }
+      return { made: repos.filter(r => inside(r.c)), work: work.sort((a, b) => b[1] - a[1]), days, commits: sum(work.map(w => w[1])) };
+    };
+    const a = report(m), b = report(prev), range = today === 1 ? '1' : `1–${today}`;
+    const versus = (now, then) => now === then ? `same as ${before} ${range}` : `${fmt(Math.abs(now - then))} ${now > then ? 'more' : 'fewer'} than ${before} ${range}`;
+    const best = Object.entries(a.days).sort((x, y) => y[1] - x[1])[0], active = Object.keys(a.days).length;
+    const used = count(a.work.flatMap(([r]) => r.k.map(s => ({ s }))), x => x.s).slice(0, 10), fresh = skillList().filter(s => s.first === m);
+    const list = Array.from({ length: today }, (_, i) => { const d = `${m}-${String(i + 1).padStart(2, '0')}`; return [d, a.days[d] || 0, i + 1, `${day(d)}: ${plural(a.days[d] || 0, 'commit')}, ${plural(a.made.filter(r => r.c === d).length, 'new repo')}`] });
+    main.innerHTML = hero(`${name} so far: ${plural(a.made.length, kind)} created, ${plural(a.commits, 'commit')}`, `Report for ${range} ${monthName(m)}.${a.work.length ? ` Most work went into ${esc(a.work[0][0].n)}` : ''}${best ? `, and the busiest day was ${day(best[0])} with ${plural(best[1], 'commit')}.` : ''}`)
+      + stats([[a.made.length, `repos created, ${versus(a.made.length, b.made.length)}`, 'c2', '#new'], [a.commits, `commits, ${versus(a.commits, b.commits)}`, 'c8', '#days'], [a.work.length, `projects worked on, ${versus(a.work.length, b.work.length)}`, 'c1', '#work'], [active, `active days out of ${today}`, 'c6', '#days']])
+      + `<section class="box" id="days"><h2>🔥 Commits each day in ${name}</h2><p class="note">Point at a day for its new repos too.</p>${cols(list, 'c7', () => '#new', '', today * 24)}</section>`
+      + `<div class="two"><div class="box" id="work"><h2>🏋️ Where the work went</h2><p class="note">Projects with the most commits this month.</p>${rows(a.work.slice(0, 10).map(([r, n]) => [r.n, n]), n => CAT[repos.find(r => r.n === n).cat][1], n => link('repo', encodeURIComponent(n)))}</div><div class="box"><h2>🧠 Skills in this month’s projects</h2><p class="note">${fresh.length ? `New this month: ${fresh.map(s => esc(s.name)).join(', ')}.` : 'By number of projects worked on.'}</p>${rows(used, s => GROUP[DATA.skills[s]][1], s => link('skills', slug(s)))}</div></div>`
+      + `<section class="box"><h2>🗂️ What the new repos are about</h2>${rows(count(a.made, r => r.cat).map(([c, n]) => [c, n, `${CAT[c][0]} ${c}`]), c => CAT[c][1], c => link('repos', 'cat-' + slug(c)))}</section>`
+      + `<section id="new"><h2>✨ Repos created in ${monthName(m)}</h2><div id="made"></div></section>`;
+    lister($('#made'), a.made, m);
   },
 
   months() {
@@ -196,7 +218,7 @@ function skillList() {
 // ---- menus, themes, search ----
 const THEMES = { light: '☀️', night: '🌙', ocean: '🌊', sunset: '🌅' };
 const item = p => `<a href="${link(p)}"${p === page ? ' aria-current="page"' : ''}>${PAGES[p][0]} ${PAGES[p][1]}</a>`;
-$('#top').innerHTML = `<button class="btn" id="burger" aria-label="Show or hide the left menu" title="Show or hide the left menu">☰</button><a class="brand" href="${link('index')}">🐙 <span>GitHub projects${DATA.private ? ' 🔒' : ''}</span></a><nav aria-label="Main pages">${['months', 'repos', 'skills', 'activity', 'trends'].map(item).join('')}</nav>
+$('#top').innerHTML = `<button class="btn" id="burger" aria-label="Show or hide the left menu" title="Show or hide the left menu">☰</button><a class="brand" href="${link('index')}">🐙 <span>GitHub projects${DATA.private ? ' 🔒' : ''}</span></a><nav aria-label="Main pages">${['month', 'months', 'repos', 'skills', 'activity', 'trends'].map(item).join('')}</nav>
 <div class="find"><input id="q" type="search" placeholder="🔎 Search everything" aria-label="Search projects, skills and months" autocomplete="off"><div class="hits"></div></div>
 <div class="themes" role="group" aria-label="Theme">${Object.entries(THEMES).map(([t, i]) => `<button class="btn" data-t="${t}" title="${t[0].toUpperCase() + t.slice(1)} theme" aria-label="${t} theme">${i}</button>`).join('')}<button class="btn next" aria-label="Change theme">🎨</button></div><button class="btn" id="play"></button>`;
 const groups = {}; for (const p in PAGES) (groups[PAGES[p][3]] ||= []).push(p);
@@ -244,6 +266,6 @@ document.addEventListener('keydown', e => {
 });
 
 const draw = () => { VIEW[page](); main.insertAdjacentHTML('beforeend', `<footer>${DATA.private ? 'Private copy: includes private repos, so don’t publish it.' : 'Public repos only.'} Data from GitHub, ${day(DATA.fetched)}. <a href="${link('about')}">How this works</a></footer>`) };
-addEventListener('hashchange', () => { if (page === 'activity') return; const y = page === 'months' ? scrollY : 0; draw(); scrollTo(0, y) });
+addEventListener('hashchange', () => { if (page === 'activity' || page === 'month') return; const y = page === 'months' ? scrollY : 0; draw(); scrollTo(0, y) });
 draw(); show(location.hash === '#slideshow' ? 'on' : store.get('show') || null);
 }
