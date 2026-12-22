@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Turn cache/github.json into the four pages.
+"""Turn cache/github.json into the site's pages.
 
   python3 scripts/build.py             # public repos only, writes the site
   python3 scripts/build.py --private   # every repo, writes private/ (gitignored)
@@ -8,7 +8,10 @@ import json, pathlib, sys
 from rules import CATEGORIES, OTHER, SKILLS, category, skills
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-PAGES = ["index.html", "months.html", "skills.html", "trends.html"]
+PAGES = {"index": "Home", "months": "Month by month", "activity": "Activity", "trends": "Trends",
+         "repos": "All repos", "repo": "Project", "categories": "Categories", "languages": "Languages",
+         "stars": "Most starred", "skills": "My skills", "learned": "When I learned them",
+         "about": "How this works"}
 
 
 def main():
@@ -33,11 +36,11 @@ def main():
     out = ROOT / "private" if private else ROOT
     out.mkdir(exist_ok=True)
     blob = json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
-    css, js = ((ROOT / "templates" / f).read_text() for f in ("site.css", "site.js"))
-    for page in PAGES:
-        html = (ROOT / "templates" / page).read_text()
+    template, css, js = ((ROOT / "templates" / f).read_text() for f in ("page.html", "site.css", "site.js"))
+    for page, title in PAGES.items():
+        html = template.replace("{{title}}", title).replace("{{page}}", page)
         html = html.replace("/*CSS*/", css).replace("/*JS*/", js).replace("/*DATA*/null", blob)
-        (out / page).write_text(html)
+        (out / f"{page}.html").write_text(html)
     print(f"{len(rows)} repos, {'private copy' if private else 'public site'} written to {out}")
 
 
